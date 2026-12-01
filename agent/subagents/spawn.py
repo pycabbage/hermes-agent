@@ -613,6 +613,7 @@ def delegate_task(
     output_schema: Optional[dict[str, Any]] = None, images: Optional[list[str]] = None, action: Optional[str] = None,
     subagent_id: Optional[str] = None, message: Optional[str] = None, parent_agent=None,
     credentials_cfg: Optional[dict[str, Any]] = None,
+    provider: Optional[str] = None, model: Optional[str] = None,
 ) -> str:
     """Spawn child agents (single ``goal`` or ``tasks=[...]`` batch) or control running ones. ``action``
     list/steer/stop run synchronously and bypass the pause gate, depth limit and async dispatch. ``role`` is legacy
@@ -655,6 +656,13 @@ def delegate_task(
         )
 
     cfg = delegate_tool_config._load_config()
+    # Per-call provider/model win over delegation.provider/model (both fall back to parent inheritance downstream):
+    # the overridden config owns every task's route, like an internal caller's credentials_cfg.
+    if provider or model:
+        credentials_cfg = {
+            **(credentials_cfg if credentials_cfg is not None else cfg),
+            **{k: v for k, v in (("provider", provider), ("model", model)) if v},
+        }
     default_max_iter = cfg.get("max_iterations", DEFAULT_MAX_ITERATIONS)
     # Caller-supplied max_iterations is ignored: the config value is authoritative
     # so budgets stay predictable (kwarg kept for internal callers/tests).
