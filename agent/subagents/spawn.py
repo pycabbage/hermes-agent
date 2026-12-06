@@ -106,9 +106,6 @@ def _normalize_role(r: Optional[str]) -> str:
         return "leaf"
     return r_norm
 
-DEFAULT_MAX_ITERATIONS = 250
-
-
 def _open_child_session_db(parent_agent) -> Any:
     """DEDICATED store handle for the child, or None: the parent's handle can be closed by its own lifecycle while
     a background child still flushes (transcript silently dropped). It MUST open the same store as the parent's
@@ -658,6 +655,7 @@ def delegate_task(
         )
 
     cfg = delegate_tool_config._load_config()
+    default_max_iter = delegate_tool_config._get_max_iterations()
     # Per-call provider/model win over delegation.provider/model (both fall back to parent inheritance downstream):
     # the overridden config owns every task's route, like an internal caller's credentials_cfg.
     if provider or model:
@@ -665,7 +663,6 @@ def delegate_task(
             **(credentials_cfg if credentials_cfg is not None else cfg),
             **{k: v for k, v in (("provider", provider), ("model", model)) if v},
         }
-    default_max_iter = cfg.get("max_iterations", DEFAULT_MAX_ITERATIONS)
     # Caller-supplied max_iterations is ignored: the config value is authoritative
     # so budgets stay predictable (kwarg kept for internal callers/tests).
     if max_iterations is not None and max_iterations != default_max_iter:
