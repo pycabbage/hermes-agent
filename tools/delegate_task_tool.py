@@ -194,6 +194,8 @@ DELEGATE_TASK_SCHEMA: dict[str, Any] = {
                 enum=["spawn", "list", "steer", "stop", "continue"], default="spawn",
             ),
             "subagent_id": _p("string", "Required for action='steer'/'stop'/'continue' (ids from the spawn response or action='list')."),
+            "provider": _p("string", "Optional provider override for ALL children of this call (beats delegation.provider; else inherits parent)."),
+            "model": _p("string", "Optional model override for ALL children of this call (beats delegation.model; else inherits parent)."),
             "message": _p(
                 "string",
                 "Required for action='steer': the course correction, delivered to the child as a user "
